@@ -1,6 +1,15 @@
 // config.js — the fixed numbers of Mosslight Hollow: the bed grid, the six crops, the season,
 // the drying rule and the palette every other module draws with. One clear job: data, no logic.
 
+export const SEASON = {
+  name: 'Emberfall',
+  subtitle: 'the season of long shadows',
+  days: 21,
+  weeks: 3,
+  festivalDay: 21,
+  startCoins: 6,
+};
+
 export const VIEW = { width: 1280, height: 720 };
 
 export const PALETTE = {
@@ -31,15 +40,6 @@ export const PALETTE = {
   night: '#20302f',
   shadow: 'rgba(36, 27, 18, 0.22)',
   highlight: 'rgba(255, 248, 228, 0.55)',
-};
-
-export const SEASON = {
-  name: 'Emberfall',
-  subtitle: 'the season of long shadows',
-  days: 21,
-  weeks: 3,
-  festivalDay: 21,
-  startCoins: 6,
 };
 
 export const DAY_ACTIONS = 9;

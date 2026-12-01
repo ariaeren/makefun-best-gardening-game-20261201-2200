@@ -10,6 +10,15 @@ import { hitBed, hitButton, hitMarketRow, hitSeedCard } from './ui.js';
 import { playSound, unlockAudio } from './audio.js';
 import { sceneByName } from './shots.js';
 
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  clock += dt;
+  update(dt);
+  drawGame(ctx, state);
+  requestAnimationFrame(frame);
+}
+
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const params = new URLSearchParams(window.location.search);
@@ -168,14 +177,6 @@ function update(dt) {
 
 let last = performance.now();
 let clock = 0;
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  clock += dt;
-  update(dt);
-  drawGame(ctx, state);
-  requestAnimationFrame(frame);
-}
 requestAnimationFrame(frame);
 
 canvas.addEventListener('pointermove', onPointerMove);

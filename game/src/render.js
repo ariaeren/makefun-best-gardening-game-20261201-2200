@@ -19,6 +19,32 @@ import { DAY_NAMES, demandForDay } from './season.js';
 import { cropOf, stageOf, stageName } from './state.js';
 import { drawCropIcon, drawCropToken, drawPlant } from './plants.js';
 
+/** The frame, start to finish. */
+export function drawGame(ctx, state) {
+  ctx.clearRect(0, 0, VIEW.width, VIEW.height);
+  drawBackdrop(ctx);
+  drawHeader(ctx, state);
+  drawCalendar(ctx, state);
+  drawGarden(ctx, state);
+  drawAlmanac(ctx, state);
+  drawHotbar(ctx, state);
+  drawFx(ctx, state);
+  if (state.phase === 'play' && !state.hideCan) {
+    drawWateringCan(ctx, state);
+    drawTooltip(ctx, state);
+  }
+  drawToasts(ctx, state);
+  if (state.phase === 'night') drawNight(ctx, state);
+  if (state.phase === 'festival') drawFestival(ctx, state);
+
+  // a warm vignette so the beds sit in the middle of the light
+  const vignette = ctx.createRadialGradient(VIEW.width / 2, VIEW.height / 2, 300, VIEW.width / 2, VIEW.height / 2, 780);
+  vignette.addColorStop(0, 'rgba(20, 24, 14, 0)');
+  vignette.addColorStop(1, 'rgba(20, 24, 14, 0.22)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+}
+
 const TAU = Math.PI * 2;
 const SERIF = "Georgia, 'DejaVu Serif', 'Times New Roman', serif";
 const SANS = "'Trebuchet MS', 'DejaVu Sans', system-ui, sans-serif";
@@ -1058,32 +1084,6 @@ function drawFestival(ctx, state) {
     font: `italic 12px ${SERIF}`,
     color: PALETTE.inkSoft,
   });
-}
-
-/** The frame, start to finish. */
-export function drawGame(ctx, state) {
-  ctx.clearRect(0, 0, VIEW.width, VIEW.height);
-  drawBackdrop(ctx);
-  drawHeader(ctx, state);
-  drawCalendar(ctx, state);
-  drawGarden(ctx, state);
-  drawAlmanac(ctx, state);
-  drawHotbar(ctx, state);
-  drawFx(ctx, state);
-  if (state.phase === 'play' && !state.hideCan) {
-    drawWateringCan(ctx, state);
-    drawTooltip(ctx, state);
-  }
-  drawToasts(ctx, state);
-  if (state.phase === 'night') drawNight(ctx, state);
-  if (state.phase === 'festival') drawFestival(ctx, state);
-
-  // a warm vignette so the beds sit in the middle of the light
-  const vignette = ctx.createRadialGradient(VIEW.width / 2, VIEW.height / 2, 300, VIEW.width / 2, VIEW.height / 2, 780);
-  vignette.addColorStop(0, 'rgba(20, 24, 14, 0)');
-  vignette.addColorStop(1, 'rgba(20, 24, 14, 0.22)');
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
 }
 
 export { wrap };

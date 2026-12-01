@@ -2,6 +2,51 @@
 // of the five stages changes silhouette: a mound of soil, two cotyledons, a young crown, a flowering
 // adult, then fruit. One clear job: plants, no UI and no rules.
 
+const STAGE_SCALE = [0.3, 0.52, 0.76, 0.92, 1.08];
+
+/**
+ * Draw one crop at its stage. `x, y` is the soil point under the plant; `scale` dresses a whole bed,
+ * and `seed` keeps each planting's wiggle stable. Stage 0 is a sown mound, 1 two cotyledons, 2 the
+ * young crown, 3 an adult in bud, 4 the ripe plant with its fruit.
+ */
+export function drawPlant(ctx, crop, stage, x, y, scale = 1, seed = 1) {
+  if (!crop) return;
+  const art = crop.art;
+  const s = scale * (STAGE_SCALE[stage] || 1);
+  ctx.save();
+  const sway = Math.sin(seed * 2.1) * 0.05;
+  ctx.translate(x, y);
+  ctx.rotate(sway);
+  ctx.translate(-x, -y);
+
+  if (stage === 0) {
+    mound(ctx, x, y, seed);
+    leaf(ctx, x, y - 7 * scale, -0.5, 5 * scale, 2.6 * scale, art.leafColor, art.leafDark, false);
+    leaf(ctx, x, y - 7 * scale, 0.5, 5 * scale, 2.6 * scale, art.leafColor, art.leafDark, false);
+  } else if (stage === 1) {
+    cotyledons(ctx, x, y, scale, art.leafColor, art.leafDark);
+  } else if (stage === 4) {
+    const style = art.leaf;
+    if (style === 'brassica') brassicaRosette(ctx, crop, stage, x, y, s);
+    else if (style === 'fern') fernFronds(ctx, crop, stage, x, y, s);
+    else if (style === 'broad') broadStem(ctx, crop, stage, x, y, s);
+    else if (style === 'pod') beanVine(ctx, crop, stage, x, y, s);
+    else if (style === 'gourd') gourdPatch(ctx, crop, stage, x, y, s);
+    else mintClump(ctx, crop, stage, x, y, s);
+    if (art.fruit === 'root') bulb(ctx, x, y - 2, art.fruitColor, art.fruitLight, 13 * s);
+  } else {
+    const style = art.leaf;
+    if (style === 'brassica') brassicaRosette(ctx, crop, stage, x, y, s);
+    else if (style === 'fern') fernFronds(ctx, crop, stage, x, y, s);
+    else if (style === 'broad') broadStem(ctx, crop, stage, x, y, s);
+    else if (style === 'pod') beanVine(ctx, crop, stage, x, y, s);
+    else if (style === 'gourd') gourdPatch(ctx, crop, stage, x, y, s);
+    else mintClump(ctx, crop, stage, x, y, s);
+    if (art.fruit === 'root' && stage === 3) bulb(ctx, x, y - 2, art.fruitColor, art.fruitLight, 6 * s);
+  }
+  ctx.restore();
+}
+
 const TAU = Math.PI * 2;
 
 function jitter(seed, index) {
@@ -371,51 +416,6 @@ function mintClump(ctx, crop, stage, x, y, scale) {
       ctx.fill();
     }
   }
-}
-
-const STAGE_SCALE = [0.3, 0.52, 0.76, 0.92, 1.08];
-
-/**
- * Draw one crop at its stage. `x, y` is the soil point under the plant; `scale` dresses a whole bed,
- * and `seed` keeps each planting's wiggle stable. Stage 0 is a sown mound, 1 two cotyledons, 2 the
- * young crown, 3 an adult in bud, 4 the ripe plant with its fruit.
- */
-export function drawPlant(ctx, crop, stage, x, y, scale = 1, seed = 1) {
-  if (!crop) return;
-  const art = crop.art;
-  const s = scale * (STAGE_SCALE[stage] || 1);
-  ctx.save();
-  const sway = Math.sin(seed * 2.1) * 0.05;
-  ctx.translate(x, y);
-  ctx.rotate(sway);
-  ctx.translate(-x, -y);
-
-  if (stage === 0) {
-    mound(ctx, x, y, seed);
-    leaf(ctx, x, y - 7 * scale, -0.5, 5 * scale, 2.6 * scale, art.leafColor, art.leafDark, false);
-    leaf(ctx, x, y - 7 * scale, 0.5, 5 * scale, 2.6 * scale, art.leafColor, art.leafDark, false);
-  } else if (stage === 1) {
-    cotyledons(ctx, x, y, scale, art.leafColor, art.leafDark);
-  } else if (stage === 4) {
-    const style = art.leaf;
-    if (style === 'brassica') brassicaRosette(ctx, crop, stage, x, y, s);
-    else if (style === 'fern') fernFronds(ctx, crop, stage, x, y, s);
-    else if (style === 'broad') broadStem(ctx, crop, stage, x, y, s);
-    else if (style === 'pod') beanVine(ctx, crop, stage, x, y, s);
-    else if (style === 'gourd') gourdPatch(ctx, crop, stage, x, y, s);
-    else mintClump(ctx, crop, stage, x, y, s);
-    if (art.fruit === 'root') bulb(ctx, x, y - 2, art.fruitColor, art.fruitLight, 13 * s);
-  } else {
-    const style = art.leaf;
-    if (style === 'brassica') brassicaRosette(ctx, crop, stage, x, y, s);
-    else if (style === 'fern') fernFronds(ctx, crop, stage, x, y, s);
-    else if (style === 'broad') broadStem(ctx, crop, stage, x, y, s);
-    else if (style === 'pod') beanVine(ctx, crop, stage, x, y, s);
-    else if (style === 'gourd') gourdPatch(ctx, crop, stage, x, y, s);
-    else mintClump(ctx, crop, stage, x, y, s);
-    if (art.fruit === 'root' && stage === 3) bulb(ctx, x, y - 2, art.fruitColor, art.fruitLight, 6 * s);
-  }
-  ctx.restore();
 }
 
 /** The crop's fruit, drawn small: a packet stamp and a crate token. */

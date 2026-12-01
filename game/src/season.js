@@ -3,6 +3,28 @@
 
 import { CROPS, CROP_BY_ID, CROP_IDS, SEASON, FESTIVAL_VARIETY_BONUS, FESTIVAL_CROP_BONUS } from './config.js';
 
+/** The festival's tally: coins, the crops the hollow saw, and the beds still bearing at dusk. */
+export function scoreFestival(state) {
+  const variety = state.variety.slice();
+  const ripeBeds = state.beds.filter((bed) => bed.cropId && bed.ripe).length;
+  const varietyBonus = variety.length * FESTIVAL_VARIETY_BONUS;
+  const cropBonus = variety.length * FESTIVAL_CROP_BONUS;
+  const bedBonus = ripeBeds * 6;
+  const total = state.coins + varietyBonus + cropBonus + bedBonus;
+  const title =
+    total >= 1000 ? 'Keeper of the Hollow' : total >= 700 ? 'Seasoned Gardener' : total >= 400 ? 'Steady Hand' : 'First-Year Tender';
+  return {
+    coins: state.coins,
+    variety,
+    varietyBonus,
+    cropBonus,
+    ripeBeds,
+    bedBonus,
+    total,
+    title,
+  };
+}
+
 /** A small deterministic generator, so a seed always gives the same season. */
 export function makeRandom(seed) {
   let a = (seed >>> 0) || 1;
@@ -51,28 +73,6 @@ export function priceOf(day, cropId) {
 export function refreshMarket(state) {
   state.demand = demandForDay(state.day);
   state.prices = Object.fromEntries(CROP_IDS.map((id) => [id, priceOf(state.day, id)]));
-}
-
-/** The festival's tally: coins, the crops the hollow saw, and the beds still bearing at dusk. */
-export function scoreFestival(state) {
-  const variety = state.variety.slice();
-  const ripeBeds = state.beds.filter((bed) => bed.cropId && bed.ripe).length;
-  const varietyBonus = variety.length * FESTIVAL_VARIETY_BONUS;
-  const cropBonus = variety.length * FESTIVAL_CROP_BONUS;
-  const bedBonus = ripeBeds * 6;
-  const total = state.coins + varietyBonus + cropBonus + bedBonus;
-  const title =
-    total >= 1000 ? 'Keeper of the Hollow' : total >= 700 ? 'Seasoned Gardener' : total >= 400 ? 'Steady Hand' : 'First-Year Tender';
-  return {
-    coins: state.coins,
-    variety,
-    varietyBonus,
-    cropBonus,
-    ripeBeds,
-    bedBonus,
-    total,
-    title,
-  };
 }
 
 /** The seven-day strip's labels: the day's name in the hollow's own week. */

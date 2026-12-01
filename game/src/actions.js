@@ -5,33 +5,37 @@ import { CROP_BY_ID, CROPS, REFILL_COST, WATER_CAP, bedRect } from './config.js'
 import { endDay } from './growth.js';
 import { addFx, addToast, rememberCrop } from './state.js';
 
-function spend(state, cost) {
-  state.actionsLeft = Math.max(0, state.actionsLeft - cost);
-}
-
-export function selectSeed(state, cropId) {
-  if (!CROP_BY_ID[cropId]) return { ok: false };
-  state.selected = cropId;
-  return { ok: true, sound: 'click' };
-}
-
-/** A click on the seed bar: select it, or restock one packet for its price when the bag is empty. */
-export function choosePacket(state, cropId) {
-  const crop = CROP_BY_ID[cropId];
-  if (!crop) return { ok: false };
-  state.selected = cropId;
-  if (state.seeds[cropId] > 0) return { ok: true, sound: 'click' };
-  if (state.coins < crop.seedCost) {
-    addToast(state, `A packet of ${crop.name} costs ${crop.seedCost} coins.`, 'warn');
+export function water(state, bed) {
+  if (state.actionsLeft <= 0) {
+    addToast(state, 'No chores left today. Close the day to rest.', 'warn');
     return { ok: false, sound: 'sad' };
   }
-  state.coins -= crop.seedCost;
-  state.seeds[cropId] += 1;
-  addToast(state, `Bought a packet of ${crop.name} (${crop.seedCost}).`, 'coin');
-  return { ok: true, sound: 'coin' };
+  if (state.water <= 0) {
+    addToast(state, 'The can is dry. Fill it at the barrel (R).', 'warn');
+    return { ok: false, sound: 'sad' };
+  }
+  if (bed.moisture >= 99) {
+    addToast(state, 'That bed is already soaked.', 'plain');
+    return { ok: false, sound: 'sad' };
+  }
+  state.water -= 1;
+  bed.moisture = Math.min(100, bed.moisture + 46);
+  bed.wateredToday = true;
+  spend(state, 1);
+  state.dayLog.watered += 1;
+  const rect = bedRect(bed.id);
+  addFx(state, {
+    kind: 'drops',
+    x: rect.x + rect.w / 2 + 18,
+    y: rect.y + rect.h / 2 - 10,
+    color: '#8fd0dd',
+    count: 12,
+  });
+  return { ok: true, sound: 'water' };
 }
 
-export function plant(state, bed, cropId = state.selected) {
+export function plant(state, bed, cropId) {
+  cropId = cropId ?? state.selected;
   const crop = CROP_BY_ID[cropId];
   if (!crop) return { ok: false };
   if (bed.cropId) return { ok: false, sound: 'sad' };
@@ -63,33 +67,30 @@ export function plant(state, bed, cropId = state.selected) {
   return { ok: true, sound: 'plant' };
 }
 
-export function water(state, bed) {
-  if (state.actionsLeft <= 0) {
-    addToast(state, 'No chores left today. Close the day to rest.', 'warn');
+function spend(state, cost) {
+  state.actionsLeft = Math.max(0, state.actionsLeft - cost);
+}
+
+export function selectSeed(state, cropId) {
+  if (!CROP_BY_ID[cropId]) return { ok: false };
+  state.selected = cropId;
+  return { ok: true, sound: 'click' };
+}
+
+/** A click on the seed bar: select it, or restock one packet for its price when the bag is empty. */
+export function choosePacket(state, cropId) {
+  const crop = CROP_BY_ID[cropId];
+  if (!crop) return { ok: false };
+  state.selected = cropId;
+  if (state.seeds[cropId] > 0) return { ok: true, sound: 'click' };
+  if (state.coins < crop.seedCost) {
+    addToast(state, `A packet of ${crop.name} costs ${crop.seedCost} coins.`, 'warn');
     return { ok: false, sound: 'sad' };
   }
-  if (state.water <= 0) {
-    addToast(state, 'The can is dry. Fill it at the barrel (R).', 'warn');
-    return { ok: false, sound: 'sad' };
-  }
-  if (bed.moisture >= 99) {
-    addToast(state, 'That bed is already soaked.', 'plain');
-    return { ok: false, sound: 'sad' };
-  }
-  state.water -= 1;
-  bed.moisture = Math.min(100, bed.moisture + 46);
-  bed.wateredToday = true;
-  spend(state, 1);
-  state.dayLog.watered += 1;
-  const rect = bedRect(bed.id);
-  addFx(state, {
-    kind: 'drops',
-    x: rect.x + rect.w / 2 + 18,
-    y: rect.y + rect.h / 2 - 10,
-    color: '#8fd0dd',
-    count: 12,
-  });
-  return { ok: true, sound: 'water' };
+  state.coins -= crop.seedCost;
+  state.seeds[cropId] += 1;
+  addToast(state, `Bought a packet of ${crop.name} (${crop.seedCost}).`, 'coin');
+  return { ok: true, sound: 'coin' };
 }
 
 export function harvest(state, bed) {
