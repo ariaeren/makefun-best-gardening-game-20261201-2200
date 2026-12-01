@@ -162,28 +162,19 @@ function sceneStages() {
   return state;
 }
 
-/** The morning after day one: bare beds, packets in reach, the first radishes just sown. */
+/** An early-season morning: every bed at work and still young, the can in hand over a thirsty sprout. */
 function sceneMorning() {
   const state = createState(11);
-  choreDay(state, { maxPlant: 0, harvestNow: false });
-  const plan = [
-    [0, 'radish'],
-    [1, 'radish'],
-    [2, 'carrot'],
-    [3, 'mint'],
-    [4, 'radish'],
-  ];
-  for (const [index, cropId] of plan) {
-    plant(state, state.beds[index], cropId);
-  }
-  water(state, state.beds[0]);
-  water(state, state.beds[2]);
+  autoPlay(state, 5);
+  // a morning of chores half done, then the can over the thirstiest young bed
+  choreDay(state, { maxPlant: 2, maxWater: 3 });
+  const thirsty = state.beds.findIndex((bed) => bed.cropId && !bed.ripe && bed.moisture < 46);
+  const target = thirsty >= 0 ? thirsty : 4;
   tidy(state);
-  state.water = 5;
-  state.selected = 'radish';
+  state.water = 4;
+  state.selected = state.beds[target].cropId || 'radish';
+  pointAtBed(state, target, true);
   state.hint = 1;
-  pointAtBed(state, 1, true);
-  state.mouse = { x: bedRect(1).x + 150, y: bedRect(1).y + 34 };
   return state;
 }
 
