@@ -110,15 +110,18 @@ function sceneCover() {
   tidy(state);
   state.water = 4;
   state.selected = 'tomato';
-  // leave the last bed bare so the hand can be shown sowing the next crop
+  // the last bed stays bare and ready for the next sowing
   const bare = state.beds[11];
   bare.cropId = null;
   bare.age = 0;
   bare.ripe = false;
   bare.moisture = 44;
-  pointAtBed(state, 11, true);
-  const rect = bedRect(11);
-  state.mouse = { x: rect.x + rect.w * 0.56, y: rect.y + rect.h * 0.42 };
+  // the can is in the hand over a thirsty, still-growing tomato bed: the pour is the play
+  let target = state.beds.findIndex((bed) => bed.cropId === 'tomato' && !bed.ripe);
+  if (target < 0) target = state.beds.findIndex((bed) => bed.cropId === 'tomato');
+  if (target < 0) target = 10;
+  state.beds[target].moisture = 40;
+  pointAtBed(state, target, true);
   state.hint = 1;
   return state;
 }

@@ -540,7 +540,7 @@ export function drawWateringCan(ctx, state) {
 function drawHeader(ctx, state) {
   const h = LAYOUT.header;
   label(ctx, 'Mosslight Hollow', 30, 36, { font: `700 26px ${SERIF}`, color: PALETTE.mossDeep });
-  label(ctx, 'a season in twelve beds', 32, 51, { font: `italic 12px ${SERIF}`, color: PALETTE.inkSoft });
+  label(ctx, 'a 21-day gardening game · twelve beds', 32, 51, { font: `italic 12px ${SERIF}`, color: PALETTE.inkSoft });
 
   const bx = 706;
   badge(ctx, bx, 10, 100, 34, (c, x, y) => coin(c, x, y, 8), `${state.coins}`, { tone: 'gold' });
