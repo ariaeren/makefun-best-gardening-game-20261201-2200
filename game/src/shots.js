@@ -7,13 +7,14 @@ import { choosePacket, harvest, plant, refill, selectSeed, sleep, water } from '
 import { startNextDay } from './growth.js';
 import { addFx, createState } from './state.js';
 
-function cropForBed(bed, state) {
+function cropForBed(bed, state, avoid = null) {
   // a gardener who likes a mixed table: sow whatever the garden has least of, among the crops
   // that still have time to ripen before the festival; the cheaper packet breaks a tie
   const grown = Object.fromEntries(CROPS.map((crop) => [crop.id, 0]));
   for (const row of state.beds) if (row.cropId) grown[row.cropId] += 1;
   const order = [...CROPS].sort((a, b) => grown[a.id] - grown[b.id] || a.seedCost - b.seedCost);
   for (const crop of order) {
+    if (avoid && avoid.includes(crop.id)) continue;
     if (crop.days > SEASON.days - state.day + 1) continue;
     if (state.seeds[crop.id] > 0 || state.coins >= crop.seedCost) return crop.id;
   }
@@ -39,7 +40,7 @@ function waterThirsty(state, limit = 9) {
 }
 
 /** A day's honest chores: cut ripe crops, sow empty beds, water what would go thirsty tonight. */
-function choreDay(state, { maxPlant = 4, harvestNow = true, maxWater = 9 } = {}) {
+function choreDay(state, { maxPlant = 4, harvestNow = true, maxWater = 9, avoid = null } = {}) {
   if (state.pauseHarvestFrom && state.day >= state.pauseHarvestFrom) harvestNow = false;
   if (harvestNow) {
     for (const bed of state.beds) {
@@ -50,7 +51,7 @@ function choreDay(state, { maxPlant = 4, harvestNow = true, maxWater = 9 } = {})
   for (const bed of state.beds) {
     if (state.actionsLeft <= 0 || planted >= maxPlant) break;
     if (bed.cropId) continue;
-    const cropId = cropForBed(bed, state);
+    const cropId = cropForBed(bed, state, avoid);
     if (!cropId) continue;
     const result = plant(state, bed, cropId);
     if (result.ok) planted += 1;
@@ -129,7 +130,9 @@ function sceneCover() {
 /** Stage study: five Sunspire Carrots, one planted each day, seed to ripe, real ages in one frame. */
 function sceneStages() {
   const state = createState(3);
-  autoPlay(state, 5);
+  // five carrot seeds bought up front: the study sows one a day and never runs dry
+  for (let packet = 0; packet < 3; packet += 1) choosePacket(state, 'carrot');
+  autoPlay(state, 5, { avoid: ['carrot'] });
   // clear the five left beds so the carrot rows start clean
   for (const bed of state.beds.slice(0, 5)) {
     bed.cropId = null;
