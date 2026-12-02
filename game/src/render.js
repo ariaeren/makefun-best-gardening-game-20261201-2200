@@ -222,18 +222,37 @@ function drawGardenFrame(ctx, state) {
   ctx.shadowOffsetY = 6;
   roundRect(ctx, g.x, g.y, g.w, g.h, 20);
   const grad = ctx.createLinearGradient(0, g.y, 0, g.y + g.h);
-  grad.addColorStop(0, '#6d8a58');
-  grad.addColorStop(1, '#59764a');
+  grad.addColorStop(0, '#d3bd93');
+  grad.addColorStop(0.55, '#c4ac80');
+  grad.addColorStop(1, '#b39a6f');
   ctx.fillStyle = grad;
   ctx.fill();
   ctx.restore();
   roundRect(ctx, g.x, g.y, g.w, g.h, 20);
-  ctx.strokeStyle = 'rgba(46, 61, 36, 0.55)';
+  ctx.strokeStyle = 'rgba(94, 72, 44, 0.5)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // tufts and pebbles scattered on the grass, seeded by the run
-  for (let index = 0; index < 90; index += 1) {
+  // the terrace is flagstone: courses of pale slabs over a warm base, seeded by the run
+  ctx.save();
+  roundRect(ctx, g.x, g.y, g.w, g.h, 20);
+  ctx.clip();
+  const slab = { w: 116, h: 58 };
+  for (let course = 0; course < Math.ceil(g.h / slab.h) + 1; course += 1) {
+    const jog = course % 2 === 0 ? 0 : slab.w / 2;
+    for (let tile = -1; tile < Math.ceil(g.w / slab.w) + 1; tile += 1) {
+      const sx = g.x + tile * slab.w + jog;
+      const sy = g.y + course * slab.h;
+      const tint = Math.sin(tile * 12.9 + course * 7.3) * 0.5 + 0.5;
+      ctx.fillStyle = `rgba(255, 246, 224, ${0.10 + tint * 0.10})`;
+      ctx.fillRect(sx + 2, sy + 2, slab.w - 4, slab.h - 4);
+      ctx.strokeStyle = 'rgba(120, 99, 68, 0.20)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(sx + 2, sy + 2, slab.w - 4, slab.h - 4);
+    }
+  }
+  // moss in the joints, kept off the beds
+  for (let index = 0; index < 70; index += 1) {
     const jx = Math.sin(index * 12.9898 + state.seed) * 43758.5453;
     const jy = Math.sin(index * 78.233 + state.seed * 3.1) * 43758.5453;
     const x = g.x + 14 + (jx - Math.floor(jx)) * (g.w - 28);
@@ -245,13 +264,14 @@ function drawGardenFrame(ctx, state) {
     if (nearBed) continue;
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.lineTo(x + 2, y - 5);
+    ctx.lineTo(x + 2, y - 4);
     ctx.moveTo(x + 3, y);
-    ctx.lineTo(x + 5, y - 4);
-    ctx.strokeStyle = index % 3 === 0 ? '#7f9c68' : '#678455';
-    ctx.lineWidth = 1.4;
+    ctx.lineTo(x + 5, y - 3);
+    ctx.strokeStyle = index % 3 === 0 ? 'rgba(122, 146, 96, 0.75)' : 'rgba(104, 128, 82, 0.65)';
+    ctx.lineWidth = 1.3;
     ctx.stroke();
   }
+  ctx.restore();
 }
 
 function drawBed(ctx, state, bed, index) {
@@ -272,9 +292,9 @@ function drawBed(ctx, state, bed, index) {
   ctx.shadowOffsetY = hovered ? 5 : 3;
   roundRect(ctx, x, y, w, h, 14);
   const frame = ctx.createLinearGradient(0, y, 0, y + h);
-  frame.addColorStop(0, PALETTE.woodLight);
-  frame.addColorStop(0.5, PALETTE.wood);
-  frame.addColorStop(1, PALETTE.woodDark);
+  frame.addColorStop(0, '#c98a63');
+  frame.addColorStop(0.55, '#b46f4c');
+  frame.addColorStop(1, '#94543a');
   ctx.fillStyle = frame;
   ctx.fill();
   ctx.restore();
@@ -283,15 +303,22 @@ function drawBed(ctx, state, bed, index) {
   ctx.save();
   roundRect(ctx, x, y, w, h, 14);
   ctx.clip();
-  ctx.strokeStyle = 'rgba(78, 50, 26, 0.32)';
-  ctx.lineWidth = 1.2;
-  for (let plank = 1; plank < 7; plank += 1) {
-    const px = x + (w / 7) * plank;
+  ctx.strokeStyle = 'rgba(255, 226, 198, 0.18)';
+  ctx.lineWidth = 1.4;
+  for (let seam = 1; seam < 4; seam += 1) {
+    const px = x + (w / 4) * seam;
     ctx.beginPath();
-    ctx.moveTo(px, y);
-    ctx.lineTo(px, y + h);
+    ctx.moveTo(px, y + 4);
+    ctx.lineTo(px, y + h - 4);
     ctx.stroke();
   }
+  // a lit rim along the top of the clay wall
+  ctx.strokeStyle = 'rgba(255, 235, 208, 0.5)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 10, y + 1.6);
+  ctx.lineTo(x + w - 10, y + 1.6);
+  ctx.stroke();
   ctx.restore();
 
   // soil
