@@ -889,8 +889,38 @@ function button(ctx, x, y, w, h, text, enabled = true, primary = false) {
 
 // ---- tooltip, notes, toasts and effects ----
 
+// A hover card must never hide a neighbour's crops. Twelve beds tile the garden, so every side of a
+// bed touches another bed: score the five anchors by the soil they cover, count a bed that is not the
+// hovered one in full and the hovered one's own soil at a third, and take the quietest place.
+function tooltipBox(rect, w, h, hoverBed) {
+  const g = LAYOUT.garden;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const anchors = [
+    { x: rect.x + rect.w / 2 - w / 2, y: rect.y - h - 10 },
+    { x: rect.x + rect.w / 2 - w / 2, y: rect.y + rect.h + 10 },
+    { x: rect.x - w - 10, y: rect.y + rect.h / 2 - h / 2 },
+    { x: rect.x + rect.w + 10, y: rect.y + rect.h / 2 - h / 2 },
+    { x: rect.x + rect.w / 2 - w / 2, y: rect.y + 6 },
+  ];
+  let best = null;
+  for (const anchor of anchors) {
+    const x = clamp(anchor.x, g.x + 4, g.x + g.w - w - 4);
+    const y = clamp(anchor.y, g.y - 2, g.y + g.h - h - 4);
+    let hides = 0;
+    for (let index = 0; index < 12; index += 1) {
+      const bed = bedRect(index);
+      const over = Math.max(0, Math.min(x + w, bed.x + bed.w) - Math.max(x, bed.x));
+      const under = Math.max(0, Math.min(y + h, bed.y + bed.h) - Math.max(y, bed.y));
+      hides += over * under * (index === hoverBed ? 0.34 : 1);
+    }
+    if (!best || hides < best.hides - 1) best = { x, y, hides };
+    if (best.hides <= 0) break;
+  }
+  return { x: best.x, y: best.y };
+}
+
 function drawTooltip(ctx, state) {
-  if (state.hoverBed < 0 || state.phase !== 'play') return;
+  if (state.hoverBed < 0 || state.phase !== 'play' || state.hideTooltip) return;
   const bed = state.beds[state.hoverBed];
   const rect = bedRect(state.hoverBed);
   const crop = cropOf(bed);
@@ -910,10 +940,9 @@ function drawTooltip(ctx, state) {
   }
   const w = 236;
   const h = 30 + lines.length * 16;
-  let x = rect.x + rect.w / 2 - w / 2;
-  let y = rect.y - h - 10;
-  if (y < 118) y = rect.y + rect.h + 10;
-  x = Math.max(24, Math.min(VIEW.width - w - 24, x));
+  const box = tooltipBox(rect, w, h, state.hoverBed);
+  const x = box.x;
+  const y = box.y;
   panel(ctx, x, y, w, h, '#fffaf0', 9, 'rgba(60, 44, 26, 0.3)');
   label(ctx, title, x + 11, y + 18, { font: `700 13px ${SERIF}`, color: PALETTE.ink });
   lines.forEach((line, index) => {

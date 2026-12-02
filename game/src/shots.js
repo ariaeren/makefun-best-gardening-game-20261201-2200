@@ -123,6 +123,9 @@ function sceneCover() {
   const bed = state.beds[target >= 0 ? target : 10];
   bed.moisture = 40;
   pointAtBed(state, bed.id, true);
+  // the hero frame shows all twelve beds: the hover card is a transient, and the almanac already
+  // carries the same crop's card, so the cover is taken with the pointer in hand but the card away
+  state.hideTooltip = true;
   state.hint = 1;
   return state;
 }
