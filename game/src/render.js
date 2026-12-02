@@ -616,7 +616,7 @@ function drawCalendar(ctx, state) {
   const c = LAYOUT.calendar;
   panel(ctx, c.x, c.y, c.w, c.h, '#f4e8cf', 12, 'rgba(88, 64, 38, 0.22)');
   spaced(ctx, SEASON.name.toUpperCase(), 34, c.y + 20, { font: `700 13px ${SANS}`, color: PALETTE.terracotta, gap: 2 });
-  label(ctx, `Day ${state.day} of ${SEASON.days}`, 34, c.y + 38, { font: `700 15px ${SERIF}`, color: PALETTE.ink });
+  label(ctx, `Day ${state.day} of ${SEASON.days}`, 34, c.y + 39, { font: `700 18px ${SERIF}`, color: PALETTE.ink });
   label(ctx, DAY_NAMES[(state.day - 1) % 7], 150, c.y + 20, { font: `italic 12px ${SERIF}`, color: PALETTE.inkSoft });
 
   const startX = 224;
@@ -638,7 +638,7 @@ function drawCalendar(ctx, state) {
       ctx.lineWidth = 2;
       ctx.stroke();
     }
-    label(ctx, String(day), x + 5, y + 11, { font: `700 10px ${SANS}`, color: past ? 'rgba(64, 52, 36, 0.6)' : today ? '#8f3f22' : PALETTE.inkSoft });
+    label(ctx, String(day), x + 5, y + 10, { font: `700 13px ${SANS}`, color: past ? 'rgba(64, 52, 36, 0.6)' : today ? '#8f3f22' : PALETTE.inkSoft });
     if (festival) {
       ctx.save();
       ctx.translate(x + cellW / 2 + 2, y + 20);
@@ -699,11 +699,11 @@ function drawAlmanac(ctx, state) {
   ctx.translate(cardX + 46, cardY + 100);
   drawCropIcon(ctx, crop, 0, 0, 0.7, 5);
   ctx.restore();
-  label(ctx, crop.name, cardX + 86, cardY + 24, { font: `700 15px ${SERIF}`, color: PALETTE.ink });
-  label(ctx, `packet ${crop.pack} · ${state.seeds[crop.id]} left`, cardX + 86, cardY + 40, { font: `11px ${SANS}`, color: PALETTE.inkSoft });
-  label(ctx, `${crop.days} days · thirst ${crop.waterNeed}%`, cardX + 86, cardY + 58, { font: `11px ${SANS}`, color: PALETTE.inkSoft });
-  label(ctx, `sells ${state.prices[crop.id]} today${crop.perennial ? ' · regrows' : ''}`, cardX + 86, cardY + 74, {
-    font: `700 12px ${SANS}`,
+  label(ctx, crop.name, cardX + 86, cardY + 24, { font: `700 17px ${SERIF}`, color: PALETTE.ink });
+  label(ctx, `packet ${crop.pack} · ${state.seeds[crop.id]} left`, cardX + 86, cardY + 41, { font: `12px ${SANS}`, color: PALETTE.inkSoft });
+  label(ctx, `${crop.days} days · thirst ${crop.waterNeed}%`, cardX + 86, cardY + 59, { font: `12px ${SANS}`, color: PALETTE.inkSoft });
+  label(ctx, `sells ${state.prices[crop.id]} today${crop.perennial ? ' · regrows' : ''}`, cardX + 86, cardY + 76, {
+    font: `700 13px ${SANS}`,
     color: state.demand.includes(crop.id) ? PALETTE.terracotta : PALETTE.mossDeep,
   });
   // stage pips
@@ -727,7 +727,7 @@ function drawAlmanac(ctx, state) {
 
   // market
   const mY = cardY + 172;
-  spaced(ctx, `MARKET · DAY ${state.day}`, a.x + 16, mY, { font: `700 11px ${SANS}`, color: PALETTE.terracotta, gap: 1.6 });
+  spaced(ctx, `MARKET · DAY ${state.day}`, a.x + 16, mY, { font: `700 12px ${SANS}`, color: PALETTE.terracotta, gap: 1.6 });
   const demand = demandForDay(state.day);
   CROPS.forEach((entry, index) => {
     const rowY = mY + 16 + index * 21;
@@ -741,9 +741,9 @@ function drawAlmanac(ctx, state) {
     ctx.arc(a.x + 18, rowY - 3, 4, 0, TAU);
     ctx.fillStyle = entry.art.leafColor;
     ctx.fill();
-    label(ctx, entry.name, a.x + 28, rowY, { font: `12px ${SANS}`, color: PALETTE.ink });
+    label(ctx, entry.name, a.x + 28, rowY, { font: `13px ${SANS}`, color: PALETTE.ink });
     label(ctx, entry.id === state.selected ? 'selected' : `${entry.days}d`, a.x + a.w - 72, rowY, {
-      font: `italic 10px ${SERIF}`,
+      font: `italic 11px ${SERIF}`,
       color: entry.id === state.selected ? PALETTE.terracotta : 'rgba(91, 74, 56, 0.7)',
       align: 'right',
     });
@@ -803,7 +803,7 @@ function wrap(ctx, text, maxWidth) {
 function drawHotbar(ctx, state) {
   const h = LAYOUT.hotbar;
   panel(ctx, h.x, h.y, h.w, h.h, '#f4e8cf', 16);
-  spaced(ctx, 'SEEDS', 36, h.y + 14, { font: `700 10px ${SANS}`, color: PALETTE.terracotta, gap: 2 });
+  spaced(ctx, 'SEEDS', 36, h.y + 14, { font: `700 12px ${SANS}`, color: PALETTE.terracotta, gap: 2 });
 
   CROPS.forEach((crop, index) => {
     const s = LAYOUT.seedCard;
@@ -826,16 +826,16 @@ function drawHotbar(ctx, state) {
     ctx.fillStyle = crop.art.leafDark;
     ctx.fillRect(x, y - (selected ? 3 : 0), w, 18);
     ctx.restore();
-    label(ctx, crop.pack, x + 8, y + 10 - (selected ? 3 : 0), { font: `700 10px ${SANS}`, color: '#fdf4e3' });
-    label(ctx, `${crop.seedCost}c`, x + w - 8, y + 10 - (selected ? 3 : 0), { font: `700 10px ${SANS}`, color: '#f3e3bf', align: 'right' });
+    label(ctx, crop.pack, x + 8, y + 10 - (selected ? 3 : 0), { font: `700 12px ${SANS}`, color: '#fdf4e3' });
+    label(ctx, `${crop.seedCost}c`, x + w - 8, y + 10 - (selected ? 3 : 0), { font: `700 12px ${SANS}`, color: '#f3e3bf', align: 'right' });
     ctx.save();
     ctx.translate(x + 26, y + hgt - 22);
     drawCropIcon(ctx, crop, 0, 0, 0.5, index + 3);
     ctx.restore();
-    label(ctx, cropLabel(crop), x + 48, y + 40, { font: `italic 12px ${SERIF}`, color: PALETTE.inkSoft });
+    label(ctx, cropLabel(crop), x + 48, y + 40, { font: `italic 14px ${SERIF}`, color: PALETTE.inkSoft });
     label(ctx, `× ${state.seeds[crop.id]}`, x + 48, y + 62, { font: `700 17px ${SANS}`, color: state.seeds[crop.id] ? PALETTE.ink : 'rgba(43, 33, 23, 0.35)' });
-    label(ctx, `${crop.days} days`, x + w - 9, y + hgt - 8, { font: `9px ${SANS}`, color: 'rgba(91, 74, 56, 0.8)', align: 'right' });
-    label(ctx, String(index + 1), x + 9, y + hgt - 8, { font: `700 10px ${SANS}`, color: 'rgba(91, 74, 56, 0.7)' });
+    label(ctx, `${crop.days} days`, x + w - 9, y + hgt - 9, { font: `11px ${SANS}`, color: 'rgba(91, 74, 56, 0.85)', align: 'right' });
+    label(ctx, String(index + 1), x + 9, y + hgt - 9, { font: `700 12px ${SANS}`, color: 'rgba(91, 74, 56, 0.7)' });
   });
 
   // divider and crate
@@ -845,12 +845,14 @@ function drawHotbar(ctx, state) {
   ctx.strokeStyle = 'rgba(88, 64, 38, 0.22)';
   ctx.lineWidth = 1;
   ctx.stroke();
-  spaced(ctx, 'HARVEST CRATE', 886, h.y + 14, { font: `700 10px ${SANS}`, color: PALETTE.terracotta, gap: 2 });
+  spaced(ctx, 'HARVEST CRATE', 886, h.y + 14, { font: `700 12px ${SANS}`, color: PALETTE.terracotta, gap: 2 });
   CROPS.forEach((crop, index) => {
-    const x = 886 + index * 58;
-    const y = 632;
+    // six crate slots in one row, kept ABOVE the two action buttons: at the old height the last four
+    // slots sat on top of "Fill can" and "End day", so a full harvest crate hid the controls
+    const x = 886 + index * 56;
+    const y = 616;
     const count = state.crate[crop.id];
-    roundRect(ctx, x, y, 50, 50, 9);
+    roundRect(ctx, x, y, 42, 42, 8);
     ctx.fillStyle = count ? '#fdf3df' : 'rgba(255, 255, 255, 0.28)';
     ctx.fill();
     ctx.strokeStyle = count ? 'rgba(88, 64, 38, 0.28)' : 'rgba(88, 64, 38, 0.16)';
@@ -858,10 +860,10 @@ function drawHotbar(ctx, state) {
     ctx.stroke();
     ctx.save();
     ctx.globalAlpha = count ? 1 : 0.3;
-    drawCropToken(ctx, crop, x + 17, y + 30, 10);
+    drawCropToken(ctx, crop, x + 14, y + 26, 8);
     ctx.restore();
-    label(ctx, `×${count}`, x + 47, y + 46, { font: `700 13px ${SANS}`, color: count ? PALETTE.ink : 'rgba(43, 33, 23, 0.4)', align: 'right' });
-    label(ctx, crop.pack, x + 25, y + 10, { font: `700 8px ${SANS}`, color: 'rgba(91, 74, 56, 0.7)', align: 'center' });
+    label(ctx, `×${count}`, x + 40, y + 39, { font: `700 12px ${SANS}`, color: count ? PALETTE.ink : 'rgba(43, 33, 23, 0.4)', align: 'right' });
+    label(ctx, crop.pack, x + 21, y + 10, { font: `700 8px ${SANS}`, color: 'rgba(91, 74, 56, 0.7)', align: 'center' });
   });
 
   // the hint line and two action buttons
