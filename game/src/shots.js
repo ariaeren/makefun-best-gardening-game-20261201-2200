@@ -2,19 +2,20 @@
 // a small, honest gardener (plant, water what would go thirsty, cut what is ripe), so a screenshot is
 // a frame the game really reaches: same seed, same harvest, same calendar. One clear job: stage states.
 
-import { CROPS, CROP_BY_ID, REFILL_COST, bedRect } from './config.js';
+import { CROPS, CROP_BY_ID, REFILL_COST, SEASON, bedRect } from './config.js';
 import { choosePacket, harvest, plant, refill, selectSeed, sleep, water } from './actions.js';
 import { startNextDay } from './growth.js';
 import { addFx, createState } from './state.js';
 
-const ROSTER = ['radish', 'carrot', 'mint', 'tomato', 'radish', 'bean', 'pumpkin', 'radish', 'carrot', 'mint', 'tomato', 'bean'];
-
 function cropForBed(bed, state) {
-  const first = ROSTER[(bed.id + state.day * 3) % ROSTER.length];
-  const order = [first, ...ROSTER.filter((id) => id !== first)];
-  for (const cropId of order) {
-    const crop = CROP_BY_ID[cropId];
-    if (state.seeds[cropId] > 0 || state.coins >= crop.seedCost + 2) return cropId;
+  // a gardener who likes a mixed table: sow whatever the garden has least of, among the crops
+  // that still have time to ripen before the festival; the cheaper packet breaks a tie
+  const grown = Object.fromEntries(CROPS.map((crop) => [crop.id, 0]));
+  for (const row of state.beds) if (row.cropId) grown[row.cropId] += 1;
+  const order = [...CROPS].sort((a, b) => grown[a.id] - grown[b.id] || a.seedCost - b.seedCost);
+  for (const crop of order) {
+    if (crop.days > SEASON.days - state.day + 1) continue;
+    if (state.seeds[crop.id] > 0 || state.coins >= crop.seedCost) return crop.id;
   }
   return null;
 }
@@ -99,29 +100,28 @@ function pointAtBed(state, index, pour = false) {
   }
 }
 
-/** The cover: a mid-season garden at full tilt, mixed stages, can in hand and a ripe bed waiting. */
+/** The cover: a mid-season garden at full tilt, every bed at work, can in hand and a late tomato still filling. */
 function sceneCover() {
   const state = createState(7);
   state.pauseHarvestFrom = 13;
-  autoPlay(state, 16);
-  state.water = 4;
+  autoPlay(state, 13, { maxPlant: 4 });
+  // the gardener's last sowing: a tomato in the bed the harvests emptied, three days in by the cover
+  const late = state.beds.find((bed) => !bed.cropId);
+  if (late && state.phase === 'play') {
+    choosePacket(state, 'tomato');
+    plant(state, late, 'tomato');
+  }
+  autoPlay(state, 16, { maxPlant: 4 });
   choreDay(state, { maxPlant: 0, harvestNow: false, maxWater: 4 });
   for (const cropId of ['radish', 'carrot', 'tomato', 'mint']) choosePacket(state, cropId);
   tidy(state);
   state.water = 4;
   state.selected = 'tomato';
-  // the last bed stays bare and ready for the next sowing
-  const bare = state.beds[11];
-  bare.cropId = null;
-  bare.age = 0;
-  bare.ripe = false;
-  bare.moisture = 44;
-  // the can is in the hand over a thirsty, still-growing tomato bed: the pour is the play
-  let target = state.beds.findIndex((bed) => bed.cropId === 'tomato' && !bed.ripe);
-  if (target < 0) target = state.beds.findIndex((bed) => bed.cropId === 'tomato');
-  if (target < 0) target = 10;
-  state.beds[target].moisture = 40;
-  pointAtBed(state, target, true);
+  // the can is in the hand over the young tomato: the pour is the play
+  const target = late && late.cropId === 'tomato' ? late.id : state.beds.findIndex((bed) => bed.cropId === 'tomato' && !bed.ripe);
+  const bed = state.beds[target >= 0 ? target : 10];
+  bed.moisture = 40;
+  pointAtBed(state, bed.id, true);
   state.hint = 1;
   return state;
 }

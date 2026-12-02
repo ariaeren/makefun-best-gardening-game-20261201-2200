@@ -892,7 +892,8 @@ function drawTooltip(ctx, state) {
     lines.push(`thirst ${chosen.waterNeed}% · sells ${state.prices[chosen.id]} now`);
   } else {
     title = crop.name;
-    lines.push(`${stageName(bed)} · ${bed.ripe ? 'ready to cut' : `${Math.max(0, crop.days - bed.age)} days left`}`);
+    const left = Math.max(0, crop.days - bed.age);
+    lines.push(`${stageName(bed)} · ${bed.ripe ? 'ready to cut' : `${left} day${left === 1 ? '' : 's'} left`}`);
     lines.push(`moisture ${Math.round(bed.moisture)}% · soil ${bed.richness}/3 · ${crop.perennial ? 'regrows' : 'single crop'}`);
     lines.push(`worth ${Math.round(state.prices[crop.id] * (1 + 0.15 * (bed.richness - 1)))} coins today`);
   }
