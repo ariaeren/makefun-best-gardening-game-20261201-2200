@@ -173,6 +173,9 @@ function sceneStages() {
 /** An early-season morning: every bed at work and still young, the can in hand over a thirsty sprout. */
 function sceneMorning() {
   const state = createState(11);
+  // a gardener still in the first week cuts nothing: every bed keeps growing, so the morning frame
+  // shows the whole plot at work at once — mounds, sprouts, leaves and the first flowers
+  state.pauseHarvestFrom = 1;
   autoPlay(state, 5);
   // a morning of chores half done, then the can over the thirstiest young bed
   choreDay(state, { maxPlant: 2, maxWater: 3 });
@@ -182,6 +185,8 @@ function sceneMorning() {
   state.water = 4;
   state.selected = state.beds[target].cropId || 'radish';
   pointAtBed(state, target, true);
+  // like the cover, this frame keeps the hover card away: the can and its pour are the story here
+  state.hideTooltip = true;
   state.hint = 1;
   return state;
 }
