@@ -347,16 +347,17 @@ function drawBed(ctx, state, bed, index) {
       ctx.arc(cx, cy - 26, 62, 0, TAU);
       ctx.fill();
     }
-    // A bed is a planted row, not a pair: two crops at the back and two at the front, drawn
+    // A bed is a planted row, not a pair: three crops at the back and two at the front, drawn
     // back-to-front so the leaves overlap like a real bed. Each slot keeps its own seed, so the
     // sway and the fruit scatter stay stable from frame to frame.
-    const plantScale = Math.min(w / 212, h / 138) * 0.94;
+    const plantScale = Math.min(w / 212, h / 138) * 0.84;
     const sx = w / 212;
     const slots = [
-      { x: cx - 33 * sx, y: cy - 15, s: 11 },
-      { x: cx + 33 * sx, y: cy - 15, s: 23 },
-      { x: cx - 61 * sx, y: cy + 6, s: 5 },
-      { x: cx + 61 * sx, y: cy + 6, s: 17 },
+      { x: cx - 60 * sx, y: cy - 17, s: 11 },
+      { x: cx, y: cy - 17, s: 23 },
+      { x: cx + 60 * sx, y: cy - 17, s: 29 },
+      { x: cx - 31 * sx, y: cy + 7, s: 5 },
+      { x: cx + 31 * sx, y: cy + 7, s: 17 },
     ];
     for (let plant = 0; plant < slots.length; plant += 1) {
       drawPlant(
