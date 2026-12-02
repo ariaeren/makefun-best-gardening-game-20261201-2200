@@ -50,3 +50,16 @@ The screenshots under `screenshots/` are real renders of this game's own code, t
 headless browser against the static page.
 
 Entered in [make.fun's Make the best gardening game bounty](https://make.fun/bounty/best-gardening-game-20261201-2200).
+
+## Screenshots
+
+- `screenshots/1-cover.jpg` — day 16 of Emberfall: twelve beds in mixed growth, the watering can
+  pouring on a thirsty tomato, the seed packets and harvest crate in the bar below, the market and
+  festival panels on the right.
+- `screenshots/2-stages.jpg` — one carrot row cut open: seed, sprout, leaf, flower and ripe beds
+  side by side, each labelled, with the almanac's entry for the crop.
+- `screenshots/3-morning.jpg` — day 5, every bed planted and still young, the can over a sprout.
+- `screenshots/4-festival.jpg` — the season's last dusk: the Harvest Moon Festival tally and the
+  hollow's score.
+
+All four are 1280×720 JPEG renders of the game itself, taken with a headless browser.
