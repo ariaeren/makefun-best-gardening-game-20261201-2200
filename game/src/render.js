@@ -347,8 +347,8 @@ function drawBed(ctx, state, bed, index) {
       ctx.arc(cx, cy - 26, 62, 0, TAU);
       ctx.fill();
     }
-    const plantScale = Math.min(w / 212, h / 138) * 1.0;
-    const rowOffsets = [-38, 38];
+    const plantScale = Math.min(w / 212, h / 138) * 1.15;
+    const rowOffsets = [-40, 40];
     for (let plant = 0; plant < rowOffsets.length; plant += 1) {
       drawPlant(
         ctx,
@@ -403,11 +403,13 @@ function drawBed(ctx, state, bed, index) {
   if (state.notes && crop) {
     const stage = stageOf(bed);
     const text = STAGE_NAMES[stage].toUpperCase();
-    const width = Math.max(54, text.length * 7.4);
-    roundRect(ctx, x + w / 2 - width / 2, y + 6, width, 18, 9);
+    const boost = state.stageBoost || 1;
+    const width = Math.max(54, text.length * 7.4) * boost;
+    const tall = 18 * boost;
+    roundRect(ctx, x + w / 2 - width / 2, y + 6, width, tall, tall / 2);
     ctx.fillStyle = 'rgba(36, 27, 18, 0.7)';
     ctx.fill();
-    label(ctx, text, x + w / 2, y + 15.5, { font: "700 10px 'Trebuchet MS', 'DejaVu Sans', sans-serif", color: PALETTE.cream, align: 'center', baseline: 'middle' });
+    label(ctx, text, x + w / 2, y + 6 + tall / 2, { font: `700 ${10 * boost}px 'Trebuchet MS', 'DejaVu Sans', sans-serif`, color: PALETTE.cream, align: 'center', baseline: 'middle' });
   }
 
   if (hovered) {
@@ -684,8 +686,8 @@ function drawAlmanac(ctx, state) {
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.save();
-  ctx.translate(cardX + 46, cardY + 108);
-  drawCropIcon(ctx, crop, 0, 0, 0.86, 5);
+  ctx.translate(cardX + 46, cardY + 100);
+  drawCropIcon(ctx, crop, 0, 0, 0.7, 5);
   ctx.restore();
   label(ctx, crop.name, cardX + 86, cardY + 24, { font: `700 15px ${SERIF}`, color: PALETTE.ink });
   label(ctx, `packet ${crop.pack} · ${state.seeds[crop.id]} left`, cardX + 86, cardY + 40, { font: `11px ${SANS}`, color: PALETTE.inkSoft });
@@ -749,7 +751,7 @@ function drawAlmanac(ctx, state) {
   ctx.fillStyle = '#2f4034';
   ctx.fill();
   label(ctx, 'HARVEST MOON FESTIVAL', a.x + 26, fY + 22, { font: `700 11px ${SANS}`, color: '#f0d79a' });
-  label(ctx, `${SEASON.festivalDay - state.day} days of growing left`, a.x + 26, fY + 42, { font: `italic 12px ${SERIF}`, color: '#e8e2cf' });
+  label(ctx, `${SEASON.festivalDay - state.day} day${SEASON.festivalDay - state.day === 1 ? '' : 's'} of growing left`, a.x + 26, fY + 42, { font: `italic 12px ${SERIF}`, color: '#e8e2cf' });
   label(ctx, `variety ${state.variety.length}/6 · cut ${state.totalHarvest}`, a.x + 26, fY + 62, { font: `11px ${SANS}`, color: '#c9d6bb' });
   ctx.save();
   ctx.globalAlpha = 0.9;

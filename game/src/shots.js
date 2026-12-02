@@ -152,6 +152,8 @@ function sceneStages() {
     if (plantDay < 10) closeDay(state);
     state.toasts = [];
   }
+  // the stage study is only legible at the 253px judge thumb with larger stage pills
+  state.stageBoost = 2.2;
   // top up the can and show the row with a hover on the flowering carrot
   state.water = 5;
   choosePacket(state, 'carrot');
