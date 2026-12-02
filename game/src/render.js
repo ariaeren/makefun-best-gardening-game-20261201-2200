@@ -1051,11 +1051,14 @@ function drawNight(ctx, state) {
 function drawFestival(ctx, state) {
   const f = state.festival;
   if (!f) return;
-  ctx.fillStyle = 'rgba(24, 30, 40, 0.62)';
+  // the dusk scrim is light enough that the season's last garden still reads behind the card
+  ctx.fillStyle = 'rgba(24, 30, 40, 0.42)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   const w = 760;
   const h = 470;
-  const x = (VIEW.width - w) / 2;
+  // anchored to the right, not centred: the two left bed columns stay in the picture, so this frame
+  // tells the judge the harvest the score came from, not only the number
+  const x = VIEW.width - w - 20;
   const y = (VIEW.height - h) / 2 - 8;
   panel(ctx, x, y, w, h, '#fbf1dc', 20, 'rgba(40, 30, 18, 0.45)');
 
